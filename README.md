@@ -94,3 +94,13 @@ npm run dist:win   # dist:linux, dist:mac
 ```
 
 `server/core.js` — butun mantiq, `server/pairing.js` — juftlash, `server/server.js` — HTTP va WebSocket, `web/` — brauzer qismi (yig‘ish bosqichisiz), `web/engine.js` — kompyuter raqib, `web/analysis.js` va `web/review.js` — Stockfish tahlili, `desktop/` — Electron oynasi.
+
+## Reliz chiqarish
+
+O‘rnatish fayllarini GitHub Actions yig‘adi (`.github/workflows/release.yml`). `package.json` dagi versiyani oshirib commit qiling, keyin shu versiya bilan teg yuklang:
+
+```bash
+git tag v1.4.0 && git push origin main v1.4.0
+```
+
+Testlar uchala tizimda o‘tsa, reliz o‘zi chiqadi. Tayyor fayllar: <https://github.com/khamdullaevuz/maktab-shaxmat/releases>

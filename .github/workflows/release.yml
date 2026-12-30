@@ -1,0 +1,71 @@
+# v1.2.3 ko'rinishidagi teg yuklansa, uchala tizimda yig'adi va reliz chiqaradi.
+# Qo'lda ishga tushirilsa (workflow_dispatch), faqat yig'adi, reliz chiqmaydi.
+name: Reliz
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, target: win }
+          - { os: macos-latest, target: mac }
+          - { os: ubuntu-latest, target: linux }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Teg va package.json versiyasi bir xilligi
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:${{ matrix.target }} -- --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    name: Relizni chiqarish
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: fayllar
+          merge-multiple: true
+      - name: Nazorat yig'indilari va reliz
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          (cd fayllar && sha256sum * > ../SHA256SUMS.txt)
+          cat SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 6
+          sed "s/VERSIYA/$version/g" .github/reliz-matni.md > matn.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Maktab Shaxmat $version" --notes-file matn.md fayllar/* SHA256SUMS.txt
