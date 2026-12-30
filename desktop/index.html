@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Maktab Shaxmat — server</title>
+  <link rel="stylesheet" href="../web/style.css">
+  <link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+  <main>
+    <header id="state">
+      <div><h1 id="title">Server</h1><p id="info"></p></div>
+      <button class="btn" id="toggle"></button>
+    </header>
+    <p class="form-error" id="error" role="alert"></p>
+
+    <section id="addresses-box">
+      <h2>Server manzili</h2>
+      <p class="muted">Bir tarmoqdagi kompyuter va telefonlar brauzerda shu manzilni ochadi.</p>
+      <div id="addresses"></div>
+    </section>
+
+    <section>
+      <h2>Port</h2>
+      <form id="port-form" class="line">
+        <input id="port" type="number" min="1024" max="65535" required aria-label="Port raqami">
+        <button class="btn">Portni saqlash</button>
+      </form>
+      <p class="muted">1024–65535. Port o‘zgarsa, server manzili ham o‘zgaradi.</p>
+    </section>
+
+    <section id="admin-box">
+      <h2 id="admin-title"></h2>
+      <p class="muted" id="admin-hint"></p>
+      <button class="btn" id="admin-show" type="button">Login yoki parolni almashtirish</button>
+      <form id="admin-form" hidden>
+        <label class="field"><span>Login</span><input id="login" required minlength="3" maxlength="30" autocomplete="off"></label>
+        <label class="field"><span>Yangi parol</span><input id="password" type="password" required minlength="6" autocomplete="new-password"></label>
+        <p class="form-error" id="admin-error" role="alert"></p>
+        <button class="btn primary">Saqlash</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>

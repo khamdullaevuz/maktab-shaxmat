@@ -1,0 +1,18 @@
+main { padding: 22px; display: grid; gap: 18px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border-radius: 12px; background: #d9e0dc; }
+header.on { background: var(--green); color: #fff; }
+section { background: var(--surface); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; }
+#error:empty, #admin-error:empty { display: none; }
+#error { background: var(--red-soft); padding: 10px 16px; border-radius: 8px; }
+.line { display: flex; gap: 10px; }
+.line input { max-width: 140px; }
+#addresses { display: grid; gap: 14px; }
+.address { display: grid; gap: 8px; }
+.address + .address { border-top: 1px solid var(--line); padding-top: 14px; }
+.url { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; user-select: all; overflow-wrap: anywhere; line-height: 1.2; }
+.url small { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); user-select: none; }
+#admin-form { display: grid; gap: 12px; }
+#admin-form button, #admin-show { justify-self: start; }
+section.need { outline: 3px solid var(--amber); }
+details summary { cursor: pointer; font-weight: 600; }
+details .qr { max-width: 170px; margin: 6px 0 0; }
