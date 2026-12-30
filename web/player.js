@@ -1,5 +1,5 @@
 import { Chess } from '/vendor/chess.js';
-import { Board, GameView, movesList } from './board.js';
+import { Board, GameView, movesList, tookView } from './board.js';
 import { LEVELS } from './engine.js';
 import { FORMAT, STATUS, action, api, confirmBox, connect, copyText, gamesTable, h, lazy, pill, standingsTable, toast } from './lib.js';
 import { toPgn } from './pgn.js';
@@ -241,9 +241,11 @@ function botPage() {
     try { for (const m of saved.moves) { chess.move(m); fens.push(chess.fen()); } } catch { saved = null; setup(); return; }
     const board = new Board((m) => { chess.move(m); push(); });
     const status = h('div', { class: 'game-status live', role: 'status' });
+    const enemy = saved.color === 'w' ? 'b' : 'w', took = { w: h('div', { class: 'took' }), b: h('div', { class: 'took' }) };
+    const seat = (name, c, row) => h('div', { class: 'seat' }, h('div', { class: 'seat-who' }, h('div', { class: 'seat-name' }, h('i', { class: `disc ${c}` }), name), row));
     const moves = h('ol', { class: 'moves' }), controls = h('div', { class: 'controls' });
     app.replaceChildren(...shell(true, h('p', { class: 'muted game-title' }, `Kompyuter: ${LEVELS.find((l) => l.id === saved.level)?.title}`),
-      h('section', { class: 'game' }, h('div', { class: 'table-side' }, board.el), h('div', { class: 'sheet' }, status, moves, controls))));
+      h('section', { class: 'game' }, h('div', { class: 'table-side' }, seat('Kompyuter', enemy, took[enemy]), board.el, seat('Siz', saved.color, took[saved.color])), h('div', { class: 'sheet' }, status, moves, controls))));
 
     const push = () => {
       saved.moves = chess.history();
@@ -270,7 +272,8 @@ function botPage() {
     };
     const draw = () => {
       const end = result(), mine = chess.turn() === saved.color;
-      const last = chess.history({ verbose: true }).at(-1);
+      const line = chess.history({ verbose: true }), last = line.at(-1);
+      for (const c of ['w', 'b']) took[c].replaceChildren(...tookView(c, line, chess.fen()));
       board.set({ fen: chess.fen(), orientation: saved.color, last: last && [last.from, last.to], movable: !end && mine ? saved.color : null });
       status.className = `game-status ${end ? 'done' : 'live'}`;
       status.textContent = end ?? (mine ? 'Sizning navbatingiz' : 'Kompyuter o‘ylamoqda…');

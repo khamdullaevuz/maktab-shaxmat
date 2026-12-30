@@ -48,6 +48,8 @@ Tugagan o‘yinni ochib, **Stockfish bilan tahlil qilish** tugmasini bosing. Adm
 - Yurish turi ikonka bilan doskada va hisobotda ko‘rinadi, yurishlar ro‘yxatida faqat muhimlari (Brilliant, Great, Mistake, Miss, Blunder) belgilanadi. Turlar: Brilliant (ajoyib qurbon), Great (yagona kuchli yurish), Best, Excellent, Good, Book (debyut nazariyasi), Inaccuracy, Mistake, Miss (raqib xatosidan foydalanilmadi), Blunder.
 - Turlar Stockfish bahosi va dasturning o‘z qoidalari bilan aniqlanadi, shuning uchun boshqa saytlardagi baho bilan ba’zan farq qiladi.
 
+Har o‘yinchi ismi ostida u olgan toshlar, ularning soni va tosh ustunligi (masalan, **+3**) turadi: piyoda 1, ot va fil 3, rux 5, farzin 9. Oldingi yurishga qaytsangiz, o‘sha paytdagi hisob ko‘rinadi. Bu Stockfish bahosi emas, faqat toshlar farqi.
+
 **PGN nusxalash** tugmasi o‘yinni PGN ko‘rinishida nusxalaydi (o‘yinchida — o‘yin tugagach).
 
 Tahlil brauzerning o‘zida, internetsiz ishlaydi va o‘sha brauzerda saqlanadi.

@@ -1,3 +1,4 @@
+import { captureCounts, materialLead } from './material.js';
 import { clockText, h, person, pill, reasonText, resultText } from './lib.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -39,8 +40,8 @@ class LiveCard {
   constructor(g) {
     this.board = new MiniBoard();
     this.seats = Object.fromEntries(['w', 'b'].map((c) => {
-      const clock = h('span', { class: 'mini-clock' });
-      return [c, { clock, el: h('div', { class: 'mini-seat' }, h('i', { class: `disc ${c}` }), person(c === 'w' ? g.white : g.black), clock) }];
+      const clock = h('span', { class: 'mini-clock' }), took = h('span', { class: 'mini-took' });
+      return [c, { clock, took, el: h('div', { class: 'mini-seat' }, h('i', { class: `disc ${c}` }), person(c === 'w' ? g.white : g.black), took, clock) }];
     }));
     this.state = h('span', { class: 'mini-state' });
     this.el = h('a', { class: 'live-card', href: `#/g/${g.id}` },
@@ -56,7 +57,13 @@ class LiveCard {
     this.at = performance.now();
     this.state.replaceChildren(g.status === 'done' ? h('span', { class: 'strong' }, resultText(g.result), h('small', null, reasonText(g.reason)))
       : g.status === 'paused' ? pill('To‘xtatilgan', 'paused') : pill(`${Math.floor(g.moves.length / 2) + 1}-yurish`, 'live'));
-    for (const c of ['w', 'b']) this.seats[c].el.classList.toggle('active', g.status === 'live' && g.turn === c);
+    const count = captureCounts(g.moves), lead = materialLead(g.fen);
+    for (const c of ['w', 'b']) {
+      const more = c === 'w' ? lead : -lead, { el, took } = this.seats[c];
+      el.classList.toggle('active', g.status === 'live' && g.turn === c);
+      took.title = 'Olingan toshlar soni va tosh ustunligi';
+      took.replaceChildren(...(count[c] ? [`${count[c]} ta`] : []), ...(more > 0 ? [h('b', { class: 'took-lead' }, `+${more}`)] : []));
+    }
     this.tick();
   }
 

@@ -1,6 +1,7 @@
 import { Chess } from '/vendor/chess.js';
 import { VERDICTS, evalText, winChance } from './analysis.js';
 import { ICONS, verdictIcon } from './icons.js';
+import { capturedBy, materialLead } from './material.js';
 import { clockText, h, person, reasonText, resultText } from './lib.js';
 
 const NAMES = { p: 'piyoda', n: 'ot', b: 'fil', r: 'rux', q: 'farzin', k: 'shoh' };
@@ -222,6 +223,19 @@ export function sanView(san, color) {
   return h('span', { class: 'san', 'aria-label': san }, piece && pieceSvg(color, piece.toLowerCase()), piece ? san.slice(1) : san);
 }
 
+/** color tomoni olgan toshlar qatori: donalar, soni va ustunligi. line — ko'rilayotgan holatgacha bo'lgan yurishlar */
+export function tookView(color, line, fen) {
+  const took = capturedBy(line)[color], lead = materialLead(fen) * (color === 'w' ? 1 : -1);
+  const total = Object.values(took).reduce((a, b) => a + b, 0), enemy = color === 'w' ? 'b' : 'w';
+  const list = Object.entries(took).filter(([, n]) => n).map(([t, n]) => `${n} ${NAMES[t]}`).join(', ');
+  return [
+    ...(total ? [h('span', { class: 'took-pieces', role: 'img', 'aria-label': `Olingan toshlar: ${list}`, title: list },
+      Object.entries(took).filter(([, n]) => n).map(([t, n]) => h('span', null, Array.from({ length: n }, () => pieceSvg(enemy, t))))),
+    h('span', { class: 'took-count' }, `${total} ta`)] : []),
+    ...(lead > 0 ? [h('b', { class: 'took-lead', title: 'Tosh ustunligi (piyoda 1, ot va fil 3, rux 5, farzin 9)' }, `+${lead}`)] : []),
+  ];
+}
+
 export function movesList(moves) {
   const rows = [];
   for (let i = 0; i < moves.length; i += 2) {
@@ -273,7 +287,8 @@ export class GameView {
 
   #seat() {
     const name = h('div', { class: 'seat-name' }), clock = h('div', { class: 'clock' });
-    return { el: h('div', { class: 'seat' }, name, clock), name, clock };
+    const took = h('div', { class: 'took' });
+    return { el: h('div', { class: 'seat' }, h('div', { class: 'seat-who' }, name, took), clock), name, clock, took };
   }
 
   update(g) {
@@ -317,6 +332,7 @@ export class GameView {
       movable: g.status === 'live' && this.cursor === null ? this.side : null,
     });
     this.board.badge(m ? this.verdicts[i - 1] : null, m?.to);
+    for (const seat of [this.top, this.bottom]) seat.took.replaceChildren(...tookView(seat.color, this.line.slice(0, i), m?.after ?? this.start));
     for (const b of this.moves.querySelectorAll('button')) {
       const on = Number(b.dataset.ply) === i;
       if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
